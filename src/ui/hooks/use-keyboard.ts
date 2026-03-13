@@ -18,6 +18,8 @@ export function useKeyboard(
     [agentCount],
   )
 
+  const isActive = process.stdin.isTTY === true
+
   useInput((input, key) => {
     if (input === 'q') { onQuit(); return }
     if (input === '?') { setShowHelp((h) => !h); return }
@@ -28,7 +30,7 @@ export function useKeyboard(
 
     const num = parseInt(input, 10)
     if (num >= 1 && num <= 9) setSelectedIndex(clamp(num - 1))
-  })
+  }, { isActive })
 
   return { selectedIndex, showHelp }
 }

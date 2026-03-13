@@ -19,7 +19,7 @@ export function Dashboard({ agents, selectedIndex, toolBadges }: DashboardProps)
       <Box flexDirection="column" width={28} borderStyle="single">
         {agents.map((agent, i) => (
           <AgentRow
-            key={agent.pid}
+            key={`${agent.pid}-${i}`}
             agent={agent}
             index={i}
             isSelected={i === selectedIndex}
