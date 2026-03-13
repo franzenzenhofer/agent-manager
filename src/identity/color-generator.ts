@@ -27,9 +27,12 @@ export function hslToHex(h: number, s: number, l: number): string {
 
 export function generateAgentColor(index: number): string {
   const hue = (index * GOLDEN_ANGLE) % 360
-  const saturation = 65 + (index % 3) * 10
-  const lightness = 50 + (index % 5) * 5
-  return hslToHex(hue, saturation, lightness)
+  const saturation = 70 + (index % 3) * 10
+  // Blue hues (200-280) need higher lightness for contrast on dark bg
+  const isLowLuminanceHue = hue > 200 && hue < 280
+  const baseLightness = isLowLuminanceHue ? 68 : 60
+  const lightness = baseLightness + (index % 4) * 4
+  return hslToHex(hue, saturation, Math.min(lightness, 80))
 }
 
 export function generateBgColor(index: number): string {
