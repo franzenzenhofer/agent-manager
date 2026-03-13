@@ -1,0 +1,8 @@
+franzenzenhofer  22253  32.9  2.3 509184384 576528 s003  S+   10:26PM   2:53.79 /Users/franzenzenhofer/.local/bin/claude --dangerously-skip-permissions
+franzenzenhofer  62863  14.4  1.9 509298496 486192 s006  S+   10:36AM  21:02.58 /Users/franzenzenhofer/.local/bin/claude --dangerously-skip-permissions
+franzenzenhofer  16612   4.8  2.2 509424880 543200 s008  R+   11:39AM  24:32.16 /Users/franzenzenhofer/.local/bin/claude --dangerously-skip-permissions
+franzenzenhofer  14335   0.0  0.0 435308320   1168   ??  Ss   10:23PM   0:00.01 /bin/zsh -c source /Users/franzenzenhofer/.claude/shell-snapshots/snapshot-zsh-1773395624072-7s0qdf.sh && setopt NO_EXTENDED_GLOB 2>/dev/null || true && eval 'npm run dev 2>&1' \< /dev/null && pwd -P >| /var/folders/1v/wz93xghj3rbf16r8myzdw3680000gn/T/claude-3ec9-cwd
+franzenzenhofer  71339   0.0  1.7 509841680 425184 s002  S+    9:42AM  25:51.95 /Users/franzenzenhofer/.local/bin/claude --dangerously-skip-permissions
+franzenzenhofer  39280   0.0  0.5 435756800 133728 s000  S+   12:06AM   5:01.51 /Users/franzenzenhofer/.nvm/versions/node/v25.1.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/codex/codex --dangerously-bypass-approvals-and-sandbox
+franzenzenhofer  39279   0.0  0.2 436132560  38224 s000  S+   12:06AM   0:00.04 node /Users/franzenzenhofer/.local/bin/codex --dangerously-bypass-approvals-and-sandbox
+franzenzenhofer  13429   0.0  0.1 508717568  15168   ??  S    Thu10PM   0:03.15 /Users/franzenzenhofer/.local/share/claude/versions/2.1.72 --chrome-native-host

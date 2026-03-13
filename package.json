@@ -1,0 +1,45 @@
+{
+  "name": "agent-manager",
+  "version": "0.1.0",
+  "description": "Monitor, control, and visually identify all running Claude Code sessions",
+  "type": "module",
+  "bin": {
+    "agent-manager": "./dist/index.js"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/ test/",
+    "test": "vitest run",
+    "build": "tsc",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "claude",
+    "agent",
+    "manager",
+    "tui",
+    "cli"
+  ],
+  "author": "Franz Enzenhofer",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.6.2",
+    "commander": "^14.0.3",
+    "ink": "^6.8.0",
+    "react": "^19.2.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.5.0",
+    "@types/react": "^19.2.14",
+    "eslint": "^10.0.3",
+    "ink-testing-library": "^4.0.0",
+    "jiti": "^2.6.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.57.0",
+    "vitest": "^4.1.0"
+  }
+}
