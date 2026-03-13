@@ -15,8 +15,8 @@ export function Dashboard({ agents, selectedIndex, toolBadges }: DashboardProps)
   const badge = (pid: number): string => toolBadges.get(pid) ?? 'Idle'
 
   return (
-    <Box flexDirection="row" minHeight={15}>
-      <Box flexDirection="column" width={28} borderStyle="single">
+    <Box flexDirection="row" flexGrow={1}>
+      <Box flexDirection="column" width="35%" borderStyle="single">
         {agents.map((agent, i) => (
           <AgentRow
             key={`${agent.pid}-${i}`}
@@ -27,7 +27,7 @@ export function Dashboard({ agents, selectedIndex, toolBadges }: DashboardProps)
           />
         ))}
       </Box>
-      <Box flexDirection="column" width={48} borderStyle="single">
+      <Box flexDirection="column" flexGrow={1} borderStyle="single">
         {selected ? (
           <AgentDetail agent={selected} toolBadge={badge(selected.pid)} />
         ) : null}

@@ -10,7 +10,7 @@ if (!hasCommand && args.length === 0) {
   const { render } = await import('ink')
   const React = await import('react')
   const { App } = await import('./app.js')
-  render(React.createElement(App))
+  render(React.createElement(App), { exitOnCtrlC: true })
 } else {
   program.parse()
 }
