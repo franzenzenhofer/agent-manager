@@ -5,7 +5,8 @@ import { formatAgentTable } from './output/text-formatter.js'
 import { formatAgentsJson, formatCountJson } from './output/json-formatter.js'
 import { computeFleetStats } from './state/fleet-stats.js'
 import { paintTerminal, unpaintTerminal } from './identity/tty-painter.js'
-import { generateBgColor } from './identity/color-generator.js'
+import { generateSubtleBg } from './identity/color-subtle.js'
+import { detectTerminalBg } from './identity/terminal-bg.js'
 import type { SortField } from './state/sort-engine.js'
 
 type ListOpts = { json?: boolean; filter?: string; sort?: string; desc?: boolean; limit?: number; offset?: number }
@@ -43,12 +44,13 @@ export async function handleCount(opts: CountOpts): Promise<void> {
 
 export async function handlePaint(): Promise<void> {
   const agents = await buildAgentBasics()
+  const baseBg = await detectTerminalBg()
   const seen = new Set<string>()
   for (let i = 0; i < agents.length; i++) {
     const agent = agents[i]
     if (!agent || agent.tty === '??' || seen.has(agent.tty)) continue
     seen.add(agent.tty)
-    const bgColor = generateBgColor(i)
+    const bgColor = generateSubtleBg(i, baseBg)
     paintTerminal(agent.tty, bgColor, agent.name)
   }
 }
