@@ -2,7 +2,6 @@ import { buildAgentBasics } from './state/agent-builder.js'
 import { formatAgentJson } from './output/json-formatter.js'
 import { formatAgentStatus } from './output/text-formatter.js'
 import { switchToTab } from './control/tab-switcher.js'
-import { nameTerminal } from './identity/tty-painter.js'
 import { stopAgent } from './control/agent-stopper.js'
 import { parseFilter, applyFilter } from './state/filter-engine.js'
 import type { AgentBasic } from './types/agent.js'
@@ -25,15 +24,8 @@ export async function handleSwitch(id: string): Promise<void> {
   const agent = findAgent(agents, id)
   if (!agent) { process.stderr.write(`Agent not found: ${id}\n`); process.exit(4) }
   if (agent.tty === '??') { process.stderr.write(`Agent has no TTY\n`); process.exit(5) }
-  // Re-apply names first so Window menu has [name] entries to find
-  const seen = new Set<string>()
-  for (const a of agents) {
-    if (a.tty === '??' || seen.has(a.tty)) continue
-    seen.add(a.tty)
-    nameTerminal(a.tty, a.name, a.agentType)
-  }
   const ok = await switchToTab(agent.tty, agent.name)
-  if (!ok) process.stderr.write('Failed to switch tab\n')
+  if (!ok) process.stderr.write('Failed to switch tab. Run: agent-manager name && agent-manager switch ' + id + '\n')
 }
 
 export async function handleStop(id: string, opts: { all?: boolean; filter?: string }): Promise<void> {
