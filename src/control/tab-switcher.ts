@@ -2,32 +2,6 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
-const TTY_RE = /\s(ttys\d+)\s/
-
-export function parseTtyToTabIndex(psOutput: string): Map<string, number> {
-  const map = new Map<string, number>()
-  const lines = psOutput.split('\n').filter((l) => l.includes('login'))
-  let index = 1
-  for (const line of lines) {
-    const match = TTY_RE.exec(line)
-    const tty = match?.[1]
-    if (tty && !map.has(tty)) map.set(tty, index++)
-  }
-  return map
-}
-
-export function buildSwitchScript(tabIndex: number): string {
-  if (tabIndex >= 1 && tabIndex <= 9) {
-    return [
-      'tell application "Ghostty" to activate',
-      'delay 0.1',
-      'tell application "System Events"',
-      `  keystroke "${tabIndex}" using command down`,
-      'end tell',
-    ].join('\n')
-  }
-  return 'tell application "Ghostty" to activate'
-}
 
 export function buildMenuClickScript(menuItemName: string): string {
   const safe = menuItemName.replace(/"/g, '\\"')
@@ -44,9 +18,7 @@ export function buildMenuClickScript(menuItemName: string): string {
 
 async function runOsascript(script: string): Promise<string> {
   try {
-    const { stdout } = await execFileAsync('osascript', ['-e', script], {
-      timeout: 5000,
-    })
+    const { stdout } = await execFileAsync('osascript', ['-e', script], { timeout: 5000 })
     return stdout.trim()
   } catch {
     return ''
@@ -57,8 +29,7 @@ async function getWindowMenuItems(): Promise<readonly string[]> {
   const script = [
     'tell application "System Events"',
     '  tell process "Ghostty"',
-    '    set menuItems to name of every menu item of menu "Window" of menu bar 1',
-    '    return menuItems',
+    '    return name of every menu item of menu "Window" of menu bar 1',
     '  end tell',
     'end tell',
   ].join('\n')
@@ -67,10 +38,10 @@ async function getWindowMenuItems(): Promise<readonly string[]> {
 }
 
 export async function getCurrentTabTitle(): Promise<string | null> {
-  const result = await runOsascript(
+  const r = await runOsascript(
     'tell application "System Events" to tell process "Ghostty" to get name of front window',
   )
-  return result.length > 0 ? result : null
+  return r.length > 0 ? r : null
 }
 
 export async function switchToTab(_tty: string, name?: string): Promise<boolean> {

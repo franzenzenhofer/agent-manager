@@ -30,14 +30,14 @@ export function registerCommands(program: Command): void {
     .description('Stream agent events as NDJSON')
     .option('--filter <expr>', 'Filter events')
     .action(async (opts) => {
-      const { handleWatch } = await import('./cli-handlers-extra.js')
+      const { handleWatch } = await import('./cli-handlers-watch.js')
       await handleWatch(opts)
     })
 
   program.command('rename <oldName> <newName>')
     .description('Rename an agent')
     .action(async (oldName: string, newName: string) => {
-      const { handleRename } = await import('./cli-handlers-extra.js')
+      const { handleRename } = await import('./cli-handlers-watch.js')
       await handleRename(oldName, newName)
     })
 }

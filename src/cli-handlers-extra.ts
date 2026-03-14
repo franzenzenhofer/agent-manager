@@ -61,22 +61,3 @@ export async function handleStop(id: string, opts: { all?: boolean; filter?: str
   process.stdout.write(`Stopped ${agent.name} (PID ${agent.pid})\n`)
 }
 
-export async function handleWatch(opts: { filter?: string }): Promise<void> {
-  const poll = async (): Promise<void> => {
-    const agents = await buildAgentBasics()
-    const ts = new Date().toISOString()
-    for (const a of agents) {
-      if (opts.filter && !a.name.includes(opts.filter) && a.status !== opts.filter) continue
-      process.stdout.write(JSON.stringify({ event: 'heartbeat', pid: a.pid, name: a.name, status: a.status, timestamp: ts }) + '\n')
-    }
-  }
-  await poll()
-  setInterval(() => void poll(), 3000)
-}
-
-export async function handleRename(oldName: string, _newName: string): Promise<void> {
-  const agents = await buildAgentBasics()
-  const agent = findAgent(agents, oldName)
-  if (!agent) { process.stderr.write(`Agent not found: ${oldName}\n`); process.exit(4) }
-  process.stderr.write('Rename not yet persisted (identity store integration pending)\n')
-}

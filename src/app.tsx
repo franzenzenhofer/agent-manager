@@ -21,7 +21,7 @@ export function App(): React.ReactElement {
     void handleTuiAction(action, agents, kb.selectedIndex, setMessage)
   }, [agents, exit])
 
-  const kb = useKeyboard(agents.length, onAction)
+  const kb = useKeyboard(agents.length + 1, onAction)
   const stats = computeFleetStats(agents)
   const { columns, rows } = useTerminalSize()
 
