@@ -42,16 +42,16 @@ export function generateSubtleBg(index: number, baseBgHex: string): string {
   const [baseH, baseS, baseL] = hexToHsl(baseBgHex)
   const isDark = baseL < 50
 
-  // Nudge hue in a ±30° band around the base, spread via golden angle
-  const hueOffset = ((index * GOLDEN_ANGLE) % 60) - 30
+  // Spread hues wider: ±60° band gives visible color difference per tab
+  const hueOffset = ((index * GOLDEN_ANGLE) % 120) - 60
   const hue = (baseH + hueOffset + 360) % 360
 
-  // Keep saturation close to base, with tiny variation
-  const satVariation = (index % 3) * 3 - 3   // -3 to +3
-  const saturation = Math.max(5, Math.min(baseS + satVariation, baseS + 8))
+  // Boost saturation enough to see the tint, but stay tasteful
+  const satBoost = 8 + (index % 4) * 4       // +8 to +20 above base
+  const saturation = Math.max(10, Math.min(baseS + satBoost, 50))
 
-  // Shift lightness slightly (±1-3%)
-  const lShift = 1 + (index % 3)
+  // Shift lightness slightly (±2-4%)
+  const lShift = 2 + (index % 3)
   const lightness = isDark ? baseL + lShift : baseL - lShift
 
   return hslToHex(hue, saturation, Math.max(4, Math.min(96, lightness)))

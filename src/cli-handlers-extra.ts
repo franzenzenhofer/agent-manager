@@ -24,7 +24,7 @@ export async function handleSwitch(id: string): Promise<void> {
   const agent = findAgent(agents, id)
   if (!agent) { process.stderr.write(`Agent not found: ${id}\n`); process.exit(4) }
   if (agent.tty === '??') { process.stderr.write(`Agent has no TTY\n`); process.exit(5) }
-  const ok = await switchToTab(agent.tty)
+  const ok = await switchToTab(agent.tty, agent.name)
   if (!ok) process.stderr.write('Failed to switch tab\n')
 }
 

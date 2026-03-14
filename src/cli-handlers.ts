@@ -4,7 +4,7 @@ import { sortAgents } from './state/sort-engine.js'
 import { formatAgentTable } from './output/text-formatter.js'
 import { formatAgentsJson, formatCountJson } from './output/json-formatter.js'
 import { computeFleetStats } from './state/fleet-stats.js'
-import { paintTerminal, unpaintTerminal } from './identity/tty-painter.js'
+import { paintColorsOnly, nameTerminal, unpaintTerminal } from './identity/tty-painter.js'
 import { generateSubtleBg } from './identity/color-subtle.js'
 import { detectTerminalBg } from './identity/terminal-bg.js'
 import type { SortField } from './state/sort-engine.js'
@@ -17,12 +17,7 @@ export async function handleList(opts: ListOpts): Promise<void> {
   agents = [...sortAgents(agents, (opts.sort ?? 'name') as SortField, opts.desc ?? false)]
   if (opts.offset) agents = agents.slice(opts.offset)
   if (opts.limit) agents = agents.slice(0, opts.limit)
-
-  if (opts.json) {
-    process.stdout.write(formatAgentsJson(agents) + '\n')
-  } else {
-    process.stdout.write(formatAgentTable(agents) + '\n')
-  }
+  process.stdout.write((opts.json ? formatAgentsJson(agents) : formatAgentTable(agents)) + '\n')
 }
 
 type CountOpts = { json?: boolean; byStatus?: boolean; byType?: boolean; byProject?: boolean }
@@ -30,16 +25,10 @@ type CountOpts = { json?: boolean; byStatus?: boolean; byType?: boolean; byProje
 export async function handleCount(opts: CountOpts): Promise<void> {
   const agents = await buildAgentBasics()
   const stats = computeFleetStats(agents)
-
-  if (opts.byStatus) {
-    process.stdout.write(formatCountJson(stats.byStatus) + '\n')
-  } else if (opts.byType) {
-    process.stdout.write(formatCountJson(stats.byType) + '\n')
-  } else if (opts.json) {
-    process.stdout.write(JSON.stringify({ total: stats.total }) + '\n')
-  } else {
-    process.stdout.write(String(stats.total) + '\n')
-  }
+  if (opts.byStatus) process.stdout.write(formatCountJson(stats.byStatus) + '\n')
+  else if (opts.byType) process.stdout.write(formatCountJson(stats.byType) + '\n')
+  else if (opts.json) process.stdout.write(JSON.stringify({ total: stats.total }) + '\n')
+  else process.stdout.write(String(stats.total) + '\n')
 }
 
 export async function handlePaint(): Promise<void> {
@@ -50,8 +39,17 @@ export async function handlePaint(): Promise<void> {
     const agent = agents[i]
     if (!agent || agent.tty === '??' || seen.has(agent.tty)) continue
     seen.add(agent.tty)
-    const bgColor = generateSubtleBg(i, baseBg)
-    paintTerminal(agent.tty, bgColor, agent.name)
+    paintColorsOnly(agent.tty, generateSubtleBg(i, baseBg))
+  }
+}
+
+export async function handleName(): Promise<void> {
+  const agents = await buildAgentBasics()
+  const seen = new Set<string>()
+  for (const agent of agents) {
+    if (agent.tty === '??' || seen.has(agent.tty)) continue
+    seen.add(agent.tty)
+    nameTerminal(agent.tty, agent.name, agent.agentType)
   }
 }
 

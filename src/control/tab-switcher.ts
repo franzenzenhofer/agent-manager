@@ -11,9 +11,7 @@ export function parseTtyToTabIndex(psOutput: string): Map<string, number> {
   for (const line of lines) {
     const match = TTY_RE.exec(line)
     const tty = match?.[1]
-    if (tty && !map.has(tty)) {
-      map.set(tty, index++)
-    }
+    if (tty && !map.has(tty)) map.set(tty, index++)
   }
   return map
 }
@@ -31,33 +29,49 @@ export function buildSwitchScript(tabIndex: number): string {
   return 'tell application "Ghostty" to activate'
 }
 
-export function buildAppleScript(_tty: string): string {
-  return buildSwitchScript(1)
+export function buildMenuClickScript(menuItemName: string): string {
+  const safe = menuItemName.replace(/"/g, '\\"')
+  return [
+    'tell application "Ghostty" to activate',
+    'delay 0.1',
+    'tell application "System Events"',
+    '  tell process "Ghostty"',
+    `    click menu item "${safe}" of menu "Window" of menu bar 1`,
+    '  end tell',
+    'end tell',
+  ].join('\n')
 }
 
-async function getTabMap(): Promise<Map<string, number>> {
+async function runOsascript(script: string): Promise<string> {
   try {
-    const { stdout } = await execFileAsync('ps', [
-      '-eo', 'pid,ppid,tty,lstart,command',
-    ], { timeout: 3000 })
-    const loginLines = stdout.split('\n')
-      .filter((l) => l.includes('/usr/bin/login') && l.includes('franzenzenhofer'))
-      .join('\n')
-    return parseTtyToTabIndex(loginLines)
+    const { stdout } = await execFileAsync('osascript', ['-e', script], {
+      timeout: 5000,
+    })
+    return stdout.trim()
   } catch {
-    return new Map()
+    return ''
   }
 }
 
-export async function switchToTab(tty: string): Promise<boolean> {
-  const tabMap = await getTabMap()
-  const tabIndex = tabMap.get(tty)
-  if (!tabIndex) return false
-  const script = buildSwitchScript(tabIndex)
-  try {
-    await execFileAsync('osascript', ['-e', script], { timeout: 3000 })
-    return true
-  } catch {
-    return false
-  }
+async function getWindowMenuItems(): Promise<readonly string[]> {
+  const script = [
+    'tell application "System Events"',
+    '  tell process "Ghostty"',
+    '    set menuItems to name of every menu item of menu "Window" of menu bar 1',
+    '    return menuItems',
+    '  end tell',
+    'end tell',
+  ].join('\n')
+  const result = await runOsascript(script)
+  return result.split(', ').filter((s) => s !== 'missing value')
+}
+
+export async function switchToTab(_tty: string, name?: string): Promise<boolean> {
+  if (!name) return false
+  const items = await getWindowMenuItems()
+  const target = items.find((item) => item.startsWith(`[${name}]`))
+  if (!target) return false
+  const script = buildMenuClickScript(target)
+  await runOsascript(script)
+  return true
 }

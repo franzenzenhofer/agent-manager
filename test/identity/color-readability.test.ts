@@ -24,20 +24,20 @@ describe('generated bg colors readability', () => {
 })
 
 describe('buildPaintSequence', () => {
-  it('includes both bg color (OSC 11) and fg color (OSC 10)', () => {
-    const seq = buildPaintSequence('#1a1a2e', 'arthur')
+  it('includes bg, fg, and title with agent type', () => {
+    const seq = buildPaintSequence('#1a1a2e', 'arthur', 'claude')
     expect(seq).toContain('\x1b]11;#1a1a2e\x07')
     expect(seq).toContain('\x1b]10;')
-    expect(seq).toContain('\x1b]0;[arthur]\x07')
+    expect(seq).toContain('[arthur] Claude')
   })
 
   it('sets white foreground for dark background', () => {
-    const seq = buildPaintSequence('#0a0a0a', 'test')
+    const seq = buildPaintSequence('#0a0a0a', 'test', 'claude')
     expect(seq).toContain('\x1b]10;#ffffff\x07')
   })
 
   it('sets black foreground for light background', () => {
-    const seq = buildPaintSequence('#f0f0f0', 'test')
+    const seq = buildPaintSequence('#f0f0f0', 'test', 'codex')
     expect(seq).toContain('\x1b]10;#000000\x07')
   })
 })

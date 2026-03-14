@@ -28,10 +28,13 @@ export function createCli(): Command {
       await handleCount(opts)
     })
 
-  program.command('paint').description('Apply terminal colors')
+  program.command('paint').description('Apply subtle terminal bg colors (no title change)')
     .action(async () => { const { handlePaint } = await import('./cli-handlers.js'); await handlePaint() })
 
-  program.command('unpaint').description('Reset terminal colors')
+  program.command('name').description('Set tab titles to [name] Claude/Codex/Gemini')
+    .action(async () => { const { handleName } = await import('./cli-handlers.js'); await handleName() })
+
+  program.command('unpaint').description('Reset terminal colors and titles')
     .action(async () => { const { handleUnpaint } = await import('./cli-handlers.js'); await handleUnpaint() })
 
   registerCommands(program)

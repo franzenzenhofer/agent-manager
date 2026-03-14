@@ -3,36 +3,51 @@ import {
   buildBgColorSequence,
   buildTitleSequence,
   buildResetSequence,
+  buildColorOnlySequence,
+  buildPaintSequence,
 } from '../../src/identity/tty-painter.js'
 
 describe('buildBgColorSequence', () => {
-  it('generates OSC 11 escape sequence for hex color', () => {
-    const seq = buildBgColorSequence('#ff6b6b')
-    expect(seq).toBe('\x1b]11;#ff6b6b\x07')
-  })
-
-  it('works with different colors', () => {
-    const seq = buildBgColorSequence('#4ecdc4')
-    expect(seq).toBe('\x1b]11;#4ecdc4\x07')
+  it('generates OSC 11 escape sequence', () => {
+    expect(buildBgColorSequence('#ff6b6b')).toBe('\x1b]11;#ff6b6b\x07')
   })
 })
 
 describe('buildTitleSequence', () => {
-  it('generates OSC 0 escape sequence for title', () => {
-    const seq = buildTitleSequence('arthur')
-    expect(seq).toBe('\x1b]0;[arthur]\x07')
+  it('includes name and agent type', () => {
+    const seq = buildTitleSequence('arthur', 'claude')
+    expect(seq).toBe('\x1b]0;[arthur] Claude\x07')
   })
 
-  it('wraps name in brackets', () => {
-    const seq = buildTitleSequence('seo-geo')
-    expect(seq).toContain('[seo-geo]')
+  it('capitalizes agent type', () => {
+    const seq = buildTitleSequence('seervo', 'codex')
+    expect(seq).toContain('[seervo] Codex')
+  })
+})
+
+describe('buildColorOnlySequence', () => {
+  it('sets bg and fg but not title', () => {
+    const seq = buildColorOnlySequence('#1a1a2e')
+    expect(seq).toContain('\x1b]11;#1a1a2e\x07')
+    expect(seq).toContain('\x1b]10;')
+    expect(seq).not.toContain('\x1b]0;')
+  })
+})
+
+describe('buildPaintSequence', () => {
+  it('sets bg, fg, and title', () => {
+    const seq = buildPaintSequence('#1a1a2e', 'test', 'claude')
+    expect(seq).toContain('\x1b]11;#1a1a2e\x07')
+    expect(seq).toContain('\x1b]10;')
+    expect(seq).toContain('[test] Claude')
   })
 })
 
 describe('buildResetSequence', () => {
-  it('resets background and title', () => {
+  it('resets bg, fg, and title', () => {
     const seq = buildResetSequence()
     expect(seq).toContain('\x1b]11;')
+    expect(seq).toContain('\x1b]10;')
     expect(seq).toContain('\x1b]0;')
   })
 })
