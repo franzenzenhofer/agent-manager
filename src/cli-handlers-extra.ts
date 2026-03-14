@@ -1,10 +1,15 @@
+import { join } from 'node:path'
+import { homedir } from 'node:os'
 import { buildAgentBasics } from './state/agent-builder.js'
 import { formatAgentJson } from './output/json-formatter.js'
 import { formatAgentStatus } from './output/text-formatter.js'
-import { switchToTab } from './control/tab-switcher.js'
+import { switchToTab, switchToTitle, getCurrentTabTitle } from './control/tab-switcher.js'
 import { stopAgent } from './control/agent-stopper.js'
 import { parseFilter, applyFilter } from './state/filter-engine.js'
+import { loadLastTab, saveLastTab } from './control/switch-history.js'
 import type { AgentBasic } from './types/agent.js'
+
+const HISTORY_PATH = join(homedir(), '.agent-manager', 'last-tab.json')
 
 function findAgent(agents: readonly AgentBasic[], id: string): AgentBasic | undefined {
   const pid = parseInt(id, 10)
@@ -19,13 +24,22 @@ export async function handleStatus(id: string, opts: { json?: boolean }): Promis
   process.stdout.write((opts.json ? formatAgentJson(agent) : formatAgentStatus(agent)) + '\n')
 }
 
-export async function handleSwitch(id: string): Promise<void> {
+export async function handleSwitch(id: string, opts: { back?: boolean }): Promise<void> {
+  if (opts.back) {
+    const prev = loadLastTab(HISTORY_PATH)
+    if (!prev) { process.stderr.write('No previous tab\n'); process.exit(1) }
+    const ok = await switchToTitle(prev)
+    if (!ok) process.stderr.write(`Could not find tab: ${prev}\n`)
+    return
+  }
   const agents = await buildAgentBasics()
   const agent = findAgent(agents, id)
   if (!agent) { process.stderr.write(`Agent not found: ${id}\n`); process.exit(4) }
-  if (agent.tty === '??') { process.stderr.write(`Agent has no TTY\n`); process.exit(5) }
+  if (agent.tty === '??') { process.stderr.write('Agent has no TTY\n'); process.exit(5) }
+  const current = await getCurrentTabTitle()
+  if (current) saveLastTab(HISTORY_PATH, current)
   const ok = await switchToTab(agent.tty, agent.name)
-  if (!ok) process.stderr.write('Failed to switch tab. Run: agent-manager name && agent-manager switch ' + id + '\n')
+  if (!ok) process.stderr.write('Failed. Run: agent-manager name && agent-manager switch ' + id + '\n')
 }
 
 export async function handleStop(id: string, opts: { all?: boolean; filter?: string }): Promise<void> {
@@ -52,9 +66,8 @@ export async function handleWatch(opts: { filter?: string }): Promise<void> {
     const agents = await buildAgentBasics()
     const ts = new Date().toISOString()
     for (const a of agents) {
-      const event = { event: 'heartbeat', pid: a.pid, name: a.name, status: a.status, timestamp: ts }
       if (opts.filter && !a.name.includes(opts.filter) && a.status !== opts.filter) continue
-      process.stdout.write(JSON.stringify(event) + '\n')
+      process.stdout.write(JSON.stringify({ event: 'heartbeat', pid: a.pid, name: a.name, status: a.status, timestamp: ts }) + '\n')
     }
   }
   await poll()

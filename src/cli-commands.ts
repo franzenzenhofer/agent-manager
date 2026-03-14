@@ -9,11 +9,12 @@ export function registerCommands(program: Command): void {
       await handleStatus(id, opts)
     })
 
-  program.command('switch <nameOrPid>')
-    .description('Switch to agent terminal tab')
-    .action(async (id: string) => {
+  program.command('switch [nameOrPid]')
+    .description('Switch to agent tab/window (--back to return)')
+    .option('--back', 'Switch back to previous tab')
+    .action(async (id: string, opts) => {
       const { handleSwitch } = await import('./cli-handlers-extra.js')
-      await handleSwitch(id)
+      await handleSwitch(id, opts)
     })
 
   program.command('stop <nameOrPid>')

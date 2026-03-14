@@ -66,12 +66,26 @@ async function getWindowMenuItems(): Promise<readonly string[]> {
   return result.split(', ').filter((s) => s !== 'missing value')
 }
 
+export async function getCurrentTabTitle(): Promise<string | null> {
+  const result = await runOsascript(
+    'tell application "System Events" to tell process "Ghostty" to get name of front window',
+  )
+  return result.length > 0 ? result : null
+}
+
 export async function switchToTab(_tty: string, name?: string): Promise<boolean> {
   if (!name) return false
   const items = await getWindowMenuItems()
   const target = items.find((item) => item.startsWith(`[${name}]`))
   if (!target) return false
-  const script = buildMenuClickScript(target)
-  await runOsascript(script)
+  await runOsascript(buildMenuClickScript(target))
+  return true
+}
+
+export async function switchToTitle(title: string): Promise<boolean> {
+  const items = await getWindowMenuItems()
+  const target = items.find((item) => item === title)
+  if (!target) return false
+  await runOsascript(buildMenuClickScript(target))
   return true
 }
