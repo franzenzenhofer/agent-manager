@@ -1,36 +1,51 @@
 import { useState, useCallback } from 'react'
 import { useInput } from 'ink'
+import { parseKeyAction } from './key-actions.js'
+import type { InputMode, KeyAction } from './key-actions.js'
 
 type KeyboardState = {
   readonly selectedIndex: number
   readonly showHelp: boolean
+  readonly mode: InputMode
+  readonly filterText: string
+  readonly lastAction: KeyAction
 }
+
+type ActionCallback = (action: KeyAction, input: string) => void
 
 export function useKeyboard(
   agentCount: number,
-  onQuit: () => void,
+  onAction: ActionCallback,
 ): KeyboardState {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [showHelp, setShowHelp] = useState(false)
+  const [mode, setMode] = useState<InputMode>('normal')
+  const [filterText, setFilterText] = useState('')
+  const [lastAction, setLastAction] = useState<KeyAction>('none')
 
   const clamp = useCallback(
-    (n: number) => Math.max(0, Math.min(n, agentCount - 1)),
+    (n: number) => Math.max(0, Math.min(n, Math.max(0, agentCount - 1))),
     [agentCount],
   )
 
-  const isActive = process.stdin.isTTY === true
-
   useInput((input, key) => {
-    if (input === 'q') { onQuit(); return }
-    if (input === '?') { setShowHelp((h) => !h); return }
-    if (input === 'j' || key.downArrow) setSelectedIndex((i) => clamp(i + 1))
-    if (input === 'k' || key.upArrow) setSelectedIndex((i) => clamp(i - 1))
-    if (input === 'g') setSelectedIndex(0)
-    if (input === 'G') setSelectedIndex(clamp(agentCount - 1))
+    const action = parseKeyAction(input, key, mode)
+    setLastAction(action)
 
-    const num = parseInt(input, 10)
-    if (num >= 1 && num <= 9) setSelectedIndex(clamp(num - 1))
-  }, { isActive })
+    if (action === 'quit') { onAction('quit', ''); return }
+    if (action === 'toggle-help') { setShowHelp((h) => !h); return }
+    if (action === 'nav-down') { setSelectedIndex((i) => clamp(i + 1)); return }
+    if (action === 'nav-up') { setSelectedIndex((i) => clamp(i - 1)); return }
+    if (action === 'nav-top') { setSelectedIndex(0); return }
+    if (action === 'nav-bottom') { setSelectedIndex(clamp(agentCount - 1)); return }
+    if (action === 'nav-to') { setSelectedIndex(clamp(parseInt(input, 10) - 1)); return }
+    if (action === 'enter-filter') { setMode('filter'); setFilterText(''); return }
+    if (action === 'exit-filter') { setMode('normal'); return }
+    if (action === 'filter-input') { setFilterText((f) => f + input); return }
+    if (action === 'filter-backspace') { setFilterText((f) => f.slice(0, -1)); return }
 
-  return { selectedIndex, showHelp }
+    onAction(action, input)
+  }, { isActive: process.stdin.isTTY === true })
+
+  return { selectedIndex, showHelp, mode, filterText, lastAction }
 }

@@ -5,7 +5,7 @@ export function StatusBar(): React.ReactElement {
   return (
     <Box>
       <Text dimColor>
-        {' j/k ↕  Enter detail  n new  s switch  t task  x stop  / filter  ? help'}
+        {' j/k ↕  s switch  b back  x stop  p paint  n name  / filter  ? help  q quit'}
       </Text>
     </Box>
   )
